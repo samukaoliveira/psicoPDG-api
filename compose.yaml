@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    profiles: [local]
+    environment:
+      POSTGRES_USER: ${DB_USER:?Defina DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD}
+      POSTGRES_DB: psicopdg
+    volumes:
+      - clinic:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d psicopdg"]
+      interval: 3s
+      retries: 15
+  psicopdg-api:
+    build: .
+    restart: on-failure
+    environment:
+      JDBC_URL: ${JDBC_URL:-jdbc:postgresql://postgres:5432/psicopdg}
+      DB_USER: ${DB_USER:?Defina DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD}
+      CLINIC_USER: ${CLINIC_USER:?Defina CLINIC_USER}
+      CLINIC_PASSWORD: ${CLINIC_PASSWORD:?Defina CLINIC_PASSWORD}
+      CLINIC_ADDRESS: ${CLINIC_ADDRESS:-}
+      CLINIC_NAME: ${CLINIC_NAME:-Consultório}
+      CLINIC_PIX: ${CLINIC_PIX:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+  web:
+    build: ../psicoPDG-front
+    ports:
+      - "127.0.0.1:8088:80"
+    depends_on:
+      - psicopdg-api
+volumes:
+  clinic:
