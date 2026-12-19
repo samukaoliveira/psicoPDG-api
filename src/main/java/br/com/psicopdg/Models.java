@@ -8,6 +8,10 @@ public final class Models {
 
     private Models() {}
 
+    private static String text(String value) {
+        return value == null ? "" : value;
+    }
+
     enum Method {
         PIX,
         DINHEIRO,
@@ -71,7 +75,53 @@ public final class Models {
         boolean voided
     ) {}
 
-    record Visit(long id, long billId, int ordinal, LocalDateTime starts, Status status, String notes) {}
+    record Visit(long id, long billId, int ordinal, LocalDateTime starts, Status status, String notes, String report) {}
+
+    record Anamnesis(
+        long patientId,
+        @Size(max = 4000) String hobbies,
+        @Size(max = 4000) String socialization,
+        Boolean medicalProcedure,
+        @Size(max = 4000) String medicalProcedureDetails,
+        Boolean medicationUse,
+        @Size(max = 4000) String medicationDetails,
+        Boolean substanceUse,
+        Boolean previousTherapy,
+        Boolean additionalProblem,
+        @Size(max = 4000) String additionalProblemDetails,
+        @Size(max = 4000) String symptomsOnset,
+        @Size(max = 4000) String triggeringFactors,
+        @Size(max = 4000) String clinicalProgress,
+        @Size(max = 4000) String familyHistory,
+        @Size(max = 4000) String intrafamilialDynamics,
+        @Size(max = 4000) String sociofamilialDynamics,
+        @Size(max = 4000) String socioculturalDynamics,
+        @Size(max = 4000) String familyGenogram,
+        @Size(max = 4000) String childhoodHistory,
+        @Size(max = 4000) String psychicDynamics,
+        @Size(max = 4000) String emotionalAspects
+    ) {
+        Anamnesis {
+            hobbies = text(hobbies);
+            socialization = text(socialization);
+            medicalProcedureDetails = text(medicalProcedureDetails);
+            medicationDetails = text(medicationDetails);
+            additionalProblemDetails = text(additionalProblemDetails);
+            symptomsOnset = text(symptomsOnset);
+            triggeringFactors = text(triggeringFactors);
+            clinicalProgress = text(clinicalProgress);
+            familyHistory = text(familyHistory);
+            intrafamilialDynamics = text(intrafamilialDynamics);
+            sociofamilialDynamics = text(sociofamilialDynamics);
+            socioculturalDynamics = text(socioculturalDynamics);
+            familyGenogram = text(familyGenogram);
+            childhoodHistory = text(childhoodHistory);
+            psychicDynamics = text(psychicDynamics);
+            emotionalAspects = text(emotionalAspects);
+        }
+    }
+
+    record Report(@NotNull @Size(max = 12000) String content) {}
 
     record Snapshot(
         long revision,
@@ -80,6 +130,7 @@ public final class Models {
         String pix,
         List<Patient> patients,
         List<Bill> bills,
-        List<Visit> visits
+        List<Visit> visits,
+        List<Anamnesis> anamneses
     ) {}
 }

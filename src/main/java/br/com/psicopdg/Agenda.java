@@ -103,10 +103,37 @@ public class Agenda {
                 r.getInt("ordinal"),
                 r.getObject("starts", LocalDateTime.class),
                 Status.valueOf(r.getString("status")),
-                r.getString("notes")
+                r.getString("notes"),
+                r.getString("report")
             )
         );
-        return new Snapshot(version, name, address, pix, patients, bills, visits);
+        var anamneses = db.query("select * from anamnesis order by patient_id", (r, i) ->
+            new Anamnesis(
+                r.getLong("patient_id"),
+                r.getString("hobbies"),
+                r.getString("socialization"),
+                r.getObject("medical_procedure", Boolean.class),
+                r.getString("medical_procedure_details"),
+                r.getObject("medication_use", Boolean.class),
+                r.getString("medication_details"),
+                r.getObject("substance_use", Boolean.class),
+                r.getObject("previous_therapy", Boolean.class),
+                r.getObject("additional_problem", Boolean.class),
+                r.getString("additional_problem_details"),
+                r.getString("symptoms_onset"),
+                r.getString("triggering_factors"),
+                r.getString("clinical_progress"),
+                r.getString("family_history"),
+                r.getString("intrafamilial_dynamics"),
+                r.getString("sociofamilial_dynamics"),
+                r.getString("sociocultural_dynamics"),
+                r.getString("family_genogram"),
+                r.getString("childhood_history"),
+                r.getString("psychic_dynamics"),
+                r.getString("emotional_aspects")
+            )
+        );
+        return new Snapshot(version, name, address, pix, patients, bills, visits, anamneses);
     }
 
     @PostMapping("/patients")
@@ -131,6 +158,75 @@ public class Agenda {
         ) {
             throw new Conflict("Paciente não encontrado.");
         }
+        return state();
+    }
+
+    @PutMapping("/patients/{patientId}/anamnesis")
+    public Snapshot saveAnamnesis(
+        @RequestHeader("X-Revision") long version,
+        @PathVariable long patientId,
+        @Valid @RequestBody Anamnesis a
+    ) {
+        begin(version);
+        if (a.patientId() != patientId) throw new Conflict("Paciente da ficha não corresponde à rota.");
+        if (db.queryForObject("select count(*) from patient where id=?", Integer.class, patientId) == 0) {
+            throw new Conflict("Paciente não encontrado.");
+        }
+        db.update(
+            """
+            insert into anamnesis (
+              patient_id,hobbies,socialization,medical_procedure,medical_procedure_details,
+              medication_use,medication_details,substance_use,previous_therapy,additional_problem,
+              additional_problem_details,symptoms_onset,triggering_factors,clinical_progress,
+              family_history,intrafamilial_dynamics,sociofamilial_dynamics,sociocultural_dynamics,
+              family_genogram,childhood_history,psychic_dynamics,emotional_aspects
+            ) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            on conflict (patient_id) do update set
+              hobbies=excluded.hobbies,
+              socialization=excluded.socialization,
+              medical_procedure=excluded.medical_procedure,
+              medical_procedure_details=excluded.medical_procedure_details,
+              medication_use=excluded.medication_use,
+              medication_details=excluded.medication_details,
+              substance_use=excluded.substance_use,
+              previous_therapy=excluded.previous_therapy,
+              additional_problem=excluded.additional_problem,
+              additional_problem_details=excluded.additional_problem_details,
+              symptoms_onset=excluded.symptoms_onset,
+              triggering_factors=excluded.triggering_factors,
+              clinical_progress=excluded.clinical_progress,
+              family_history=excluded.family_history,
+              intrafamilial_dynamics=excluded.intrafamilial_dynamics,
+              sociofamilial_dynamics=excluded.sociofamilial_dynamics,
+              sociocultural_dynamics=excluded.sociocultural_dynamics,
+              family_genogram=excluded.family_genogram,
+              childhood_history=excluded.childhood_history,
+              psychic_dynamics=excluded.psychic_dynamics,
+              emotional_aspects=excluded.emotional_aspects
+            """,
+            patientId,
+            a.hobbies(),
+            a.socialization(),
+            a.medicalProcedure(),
+            a.medicalProcedureDetails(),
+            a.medicationUse(),
+            a.medicationDetails(),
+            a.substanceUse(),
+            a.previousTherapy(),
+            a.additionalProblem(),
+            a.additionalProblemDetails(),
+            a.symptomsOnset(),
+            a.triggeringFactors(),
+            a.clinicalProgress(),
+            a.familyHistory(),
+            a.intrafamilialDynamics(),
+            a.sociofamilialDynamics(),
+            a.socioculturalDynamics(),
+            a.familyGenogram(),
+            a.childhoodHistory(),
+            a.psychicDynamics(),
+            a.emotionalAspects()
+        );
         return state();
     }
 
@@ -237,6 +333,32 @@ public class Agenda {
                 id
             )
         );
+        return state();
+    }
+
+    @PutMapping("/visits/{id}/report")
+    public Snapshot saveReport(
+        @RequestHeader("X-Revision") long version,
+        @PathVariable long id,
+        @Valid @RequestBody Report report
+    ) {
+        begin(version);
+        if (
+            db.update(
+                "update visit set report=? where id=? and status <> 'CANCELADA'",
+                report.content().strip(),
+                id
+            ) != 1
+        ) throw new Conflict("Atendimento não encontrado ou cancelado.");
+        return state();
+    }
+
+    @DeleteMapping("/visits/{id}/report")
+    public Snapshot deleteReport(@RequestHeader("X-Revision") long version, @PathVariable long id) {
+        begin(version);
+        if (
+            db.update("update visit set report='' where id=? and status <> 'CANCELADA'", id) != 1
+        ) throw new Conflict("Atendimento não encontrado ou cancelado.");
         return state();
     }
 
