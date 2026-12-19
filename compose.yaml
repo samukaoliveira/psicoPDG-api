@@ -3,8 +3,8 @@ services:
     image: postgres:16-alpine
     profiles: [local]
     environment:
-      POSTGRES_USER: ${DB_USER:?Defina DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD}
+      POSTGRES_USER: ${DB_USER:-psicopdg}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-}
       POSTGRES_DB: psicopdg
     volumes:
       - clinic:/var/lib/postgresql/data
@@ -16,11 +16,11 @@ services:
     build: .
     restart: on-failure
     environment:
-      JDBC_URL: ${JDBC_URL:-jdbc:postgresql://postgres:5432/psicopdg}
-      DB_USER: ${DB_USER:?Defina DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD}
-      CLINIC_USER: ${CLINIC_USER:?Defina CLINIC_USER}
-      CLINIC_PASSWORD: ${CLINIC_PASSWORD:?Defina CLINIC_PASSWORD}
+      DATABASE_URL: ${DATABASE_URL:-${JDBC_URL:-jdbc:postgresql://postgres:5432/psicopdg}}
+      DB_USER: ${DB_USER:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      SECURITY_USER: ${SECURITY_USER:?Defina SECURITY_USER}
+      SECURITY_PASSWORD: ${SECURITY_PASSWORD:?Defina SECURITY_PASSWORD}
       CLINIC_ADDRESS: ${CLINIC_ADDRESS:-}
       CLINIC_NAME: ${CLINIC_NAME:-Consultório}
       CLINIC_PIX: ${CLINIC_PIX:-}

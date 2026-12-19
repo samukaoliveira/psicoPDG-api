@@ -11,23 +11,23 @@ mvn clean verify
 (cd ../psicoPDG-front && npm ci && npm test && npm run build)
 umask 077
 if [ ! -e .env ]; then
-  printf 'DB_USER=psicopdg\nDB_PASSWORD=%s\nCLINIC_USER=agenda\nCLINIC_PASSWORD=%s\nCOOKIE_SECURE=false\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 20)" > .env
+  printf 'DB_USER=psicopdg\nDB_PASSWORD=%s\nSECURITY_USER=agenda\nSECURITY_PASSWORD=%s\nCOOKIE_SECURE=false\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 20)" > .env
 fi
 docker compose --profile local up -d --build postgres
 docker compose --profile local up -d --build
 ```
 
-Abra [o consultório local](http://127.0.0.1:8088). Consulte CLINIC_USER e CLINIC_PASSWORD no .env local. Os dados do PostgreSQL ficam no volume clinic. Para parar, use `docker compose --profile local down`. Use somente dados fictícios nos testes.
+Abra [o consultório local](http://127.0.0.1:8088). Consulte SECURITY_USER e SECURITY_PASSWORD no .env local. Os dados do PostgreSQL ficam no volume clinic. Para parar, use `docker compose --profile local down`. Use somente dados fictícios nos testes.
 
 ## Neon e implantação
 
-No painel do Neon, escolha um banco dedicado e use a conexão direta do projeto para as migrações. No .env do Compose ou no gerenciador de segredos do servidor, defina as variáveis abaixo. Para usar Neon, rode `docker compose up -d --build` sem o perfil local. Para iniciar somente a API com variáveis já exportadas no ambiente, use `java -jar target/psicopdg-api-0.1.0.jar` na porta 8080.
+No painel do Neon, escolha um banco dedicado e use a conexão direta do projeto para as migrações. No .env do Compose ou no gerenciador de segredos do servidor, defina as variáveis abaixo. A API aceita a URL do Neon no formato `postgres://` ou `postgresql://` em `DATABASE_URL` e a converte para o formato JDBC. Para usar Neon, rode `docker compose up -d --build` sem o perfil local. Para iniciar somente a API com variáveis já exportadas no ambiente, use `java -jar target/psicopdg-api-0.1.0.jar` na porta 8080.
 
 | Variável | Conteúdo |
 |---|---|
-| JDBC_URL | `jdbc:postgresql://HOST/BASE?sslmode=verify-full` com o host do Neon e a cadeia de confiança configurada no cliente PostgreSQL |
-| DB_USER, DB_PASSWORD | Credenciais do banco com permissão para as migrações Flyway |
-| CLINIC_USER, CLINIC_PASSWORD | Login do consultório e senha de 12 caracteres ou mais, até 72 bytes |
+| DATABASE_URL | String de conexão do Neon, como `postgres://USUARIO:SENHA@HOST/BASE?sslmode=require`; usuário e senha do banco vêm nessa URL |
+| DB_USER, DB_PASSWORD | Credenciais do PostgreSQL local no perfil Compose `local`; também podem acompanhar `JDBC_URL` legado |
+| SECURITY_USER, SECURITY_PASSWORD | Login do consultório e senha de 12 caracteres ou mais, até 72 bytes |
 | CLINIC_NAME, CLINIC_ADDRESS, CLINIC_PIX | Nome exibido, endereço e chave Pix opcionais |
 | COOKIE_SECURE | true por padrão. Use false apenas para desenvolvimento HTTP local |
 
