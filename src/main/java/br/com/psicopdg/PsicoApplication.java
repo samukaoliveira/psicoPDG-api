@@ -30,9 +30,9 @@ public class PsicoApplication {
         if (
             username.isBlank() ||
             password.isBlank() ||
-            password.length() < 12 ||
+            password.length() < 8 ||
             password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72
-        ) throw new IllegalArgumentException("Configure o acesso e uma senha de 12 caracteres a 72 bytes.");
+        ) throw new IllegalArgumentException("Configure o acesso e uma senha de 8 caracteres a 72 bytes.");
         var encoder = new BCryptPasswordEncoder(12);
         return new InMemoryUserDetailsManager(
             User.withUsername(username)

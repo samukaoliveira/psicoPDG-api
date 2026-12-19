@@ -27,7 +27,7 @@ No painel do Neon, escolha um banco dedicado e use a conexão direta do projeto 
 |---|---|
 | DATABASE_URL | String de conexão do Neon, como `postgres://USUARIO:SENHA@HOST/BASE?sslmode=require`; usuário e senha do banco vêm nessa URL |
 | DB_USER, DB_PASSWORD | Credenciais do PostgreSQL local no perfil Compose `local`; também podem acompanhar `JDBC_URL` legado |
-| SECURITY_USER, SECURITY_PASSWORD | Login do consultório e senha de 12 caracteres ou mais, até 72 bytes |
+| SECURITY_USER, SECURITY_PASSWORD | Login do consultório e senha de 8 caracteres ou mais, até 72 bytes |
 | CLINIC_NAME, CLINIC_ADDRESS, CLINIC_PIX | Nome exibido, endereço e chave Pix opcionais |
 | COOKIE_SECURE | true por padrão. Use false apenas para desenvolvimento HTTP local |
 
