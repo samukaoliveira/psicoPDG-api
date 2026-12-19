@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../psicoPDG-front"
+		},
+		{
+			"path": "../psicoPDG-mobile"
+		}
+	],
+	"settings": {}
+}
